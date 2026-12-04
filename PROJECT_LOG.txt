@@ -10,7 +10,8 @@ Product name: Elevate
 Portfolio title: Elevate — AI Workforce Coaching Platform
 Positioning: AI-powered workforce performance and coaching
 Working tagline: Understand performance. Empower people.
-Footer credit: Holden created with care.
+Footer credit (exact): Created with care by Holden ✦
+Footer styling: Emphasize the word Holden in bold; retain the trailing ✦ symbol.
 
 DESIGN DIRECTION
 - Simple, modern, uncluttered, and approachable.
@@ -155,6 +156,11 @@ DECISION HISTORY
 - Confirmed product/project name: Elevate.
 - Confirmed GitHub repository: https://github.com/holdenrei/elevate.
 - Confirmed preference for a simple, modern, user-friendly interface for technical and non-technical users.
-- Confirmed footer credit text: "Holden created with care."
+- Initial footer wording was superseded by the corrected exact tagline below.
 - User wants Render resources under their personal workspace ("My Workspace") so they can inspect service details.
 - User wants this PROJECT_LOG.txt file maintained in the repository after each meaningful update so Claude Code can read the latest project context.
+
+2026-12-04 — FOOTER TAGLINE CORRECTION
+- Confirmed exact footer tagline: "Created with care by Holden ✦".
+- UI styling preference: render "Holden" in bold; keep the wording and trailing star symbol.
+- This correction replaces the earlier footer wording.
