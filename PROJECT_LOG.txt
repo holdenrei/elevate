@@ -1,0 +1,160 @@
+ELEVATE — PROJECT LOG
+Last updated: 2026-12-04
+Repository: https://github.com/holdenrei/elevate
+
+PURPOSE
+Elevate is an AI-powered workforce performance and coaching platform initially designed around BPO/customer-service teams. It helps organizations understand performance, support team leaders, and give agents clear, constructive development guidance.
+
+PRODUCT IDENTITY
+Product name: Elevate
+Portfolio title: Elevate — AI Workforce Coaching Platform
+Positioning: AI-powered workforce performance and coaching
+Working tagline: Understand performance. Empower people.
+Footer credit: Holden created with care.
+
+DESIGN DIRECTION
+- Simple, modern, uncluttered, and approachable.
+- Easy to use for both technical and non-technical people.
+- Clear navigation, plain-language labels, helpful empty states, and accessible forms.
+- Prioritize usability and clarity over decorative complexity.
+- Use a consistent visual system across dashboards and role-specific workspaces.
+
+USER ROLES
+1. Organization Admin
+   - Manages the organization workspace, users, teams, policies, and targets.
+2. Team Leader / Supervisor
+   - Manages assigned teams, reviews performance, and oversees coaching.
+   - Team capacity: maximum 20 active agents per team.
+3. Agent
+   - Views personal performance, coaching, goals, commitments, and reminders.
+
+ACCESS AND TENANCY
+- Organization-based account structure (multi-tenant).
+- Both team leaders and agents have accounts and access.
+- Admin has organization-wide access.
+- Team leaders can access only their assigned teams.
+- Agents can access only their own records.
+- Enforce organization and team authorization on the server, not only in the UI.
+- Enforce the 20-agent team limit on the backend and safely under concurrent requests.
+
+CORE MODULES
+- Organization and user management
+- Team management and team-leader assignment
+- Agent profiles and schedules
+- Daily, weekly, and monthly performance analytics
+- KPI targets, calculations, and transparent scoring
+- AI-generated performance insights and coaching plans
+- Coaching history, notes, commitments, and follow-up
+- Goals and development tracking
+- Configurable policy / knowledge base
+- Reports and audit history
+- Shift-end reminders and task compliance
+
+PERFORMANCE METRICS UNDER CONSIDERATION
+- DPH / completed tickets per productive hour
+- AHT
+- CSAT
+- DSAT
+- QA
+- Adherence
+- Attendance as a separate indicator initially, not automatically part of a weighted score
+
+Candidate calculation definitions (must be configurable and confirmed per organization):
+- DPH = completed tickets / productive hours
+- AHT = total handling time / handled interactions
+- CSAT = positive survey responses / valid survey responses * 100
+- DSAT = negative survey responses / valid survey responses * 100
+- QA = average of applicable QA evaluation scores
+- Adherence = time in adherence / scheduled time * 100
+
+SCORING AND FAIRNESS PRINCIPLES
+- Backend calculations are authoritative; AI explains and interprets calculated results.
+- Scoring rules and metric targets must be transparent and configurable.
+- Higher-is-better and lower-is-better metrics must be handled correctly.
+- Missing data must not be treated as a zero or failure. For example, no survey responses means insufficient CSAT data.
+- Consider case complexity and data quality before drawing conclusions.
+- Attendance should initially remain a separate indicator and avoid penalizing circumstances outside an agent's control.
+
+AI COACHING
+The selected workflow direction is automatic generation of coaching recommendations and action plans after a reporting period or meaningful trigger.
+A coaching report may include:
+- Performance summary
+- Strengths
+- Improvement areas
+- Possible causes, clearly marked as hypotheses
+- Reflection questions for the team leader and agent
+- Personalized action plan
+- Agent commitment
+- Follow-up schedule and progress evaluation
+
+AI must be constructive, evidence-based, and fair. It must not invent metrics, assume a cause without evidence, or make disciplinary/employment decisions. Human leaders remain accountable for consequential decisions. Store relevant model, scoring-rule, policy, and reporting-period versions for auditability.
+
+SHIFT-END REMINDERS AND TASK COMPLIANCE
+Reminders must follow each agent's individual work schedule and rest days, not one company-wide day.
+Potential checklist items:
+- Check and complete assigned learning courses.
+- Review and acknowledge pending QA evaluations.
+- Review outstanding coaching commitments.
+- Check pending team announcements.
+Send the reminder on the agent's last scheduled working day before the next rest day, at an organization-configurable time (for example, one hour before shift end).
+Recalculate reminders after shift swaps, rest-day changes, approved leave, or schedule changes. Do not send on rest days. Track completion and configured escalation/leader notifications.
+QA acknowledgment means the agent has reviewed/acknowledged the evaluation; it does not imply agreement.
+Use timezone-aware, database-backed scheduled jobs rather than browser timers.
+
+POLICY KNOWLEDGE BASE
+The initial concept includes a configurable policy/knowledge base. The first example may use sanitized, authorized customer-support policy content from the existing SKIMS Support Assistant project. Do not publish confidential or proprietary internal material in this public repository. Policies must be configurable per organization and versioned.
+
+PROPOSED TECHNOLOGY (NOT YET IMPLEMENTED OR LOCKED)
+- Frontend: React + Vite
+- Backend: Node.js + Express
+- Database: PostgreSQL
+- ORM: Prisma
+- AI: Claude API is one candidate for deployed AI features
+- Analytics: Recharts
+- Initial data import: CSV
+- Hosting: Render
+These are planning recommendations, not confirmed implementation facts. Claude Code is a development assistant; Claude API is a separate runtime service.
+
+PROPOSED DATA MODEL
+Potential entities include:
+organizations, users, teams, team_members, agent_profiles, agent_schedules, schedule_exceptions, kpi_targets, performance_records, score_definitions, coaching_reports, coaching_sessions, action_plans, commitments, policy_documents, reminder_rules, reminder_tasks, reminder_deliveries, and audit_logs.
+Finalize schema after requirements and authorization rules are reviewed.
+
+MVP BUILD ORDER
+1. Organization accounts, authentication, and role-based access
+2. Team management and 20-agent backend limit
+3. Agent profiles and individual shift schedules
+4. KPI entry and deterministic scoring
+5. AI coaching and reflection generation
+6. Agent workspace, goals, and commitments
+7. Shift-end reminders and task compliance
+8. Configurable policy knowledge base
+9. Reports, testing, deployment, and UI polish
+
+DEVELOPMENT WORKFLOW
+- Explain changes in beginner-friendly, step-by-step language.
+- The user wants to understand the code, not only receive completed code.
+- Keep this file updated after every meaningful project decision, feature, code change, bug fix, or architecture change.
+- Preserve previous entries; add dated entries rather than silently replacing history.
+- Keep implementation status accurate. Do not mark planned features as completed.
+- When code changes, document the files changed, what changed, why, tests/checks performed, and any known limitations.
+- Keep this file readable by Claude Code as a durable project handover and context source.
+
+CURRENT STATUS (2026-12-04)
+- GitHub repository exists: holdenrei/elevate.
+- Default branch: main.
+- Repository was confirmed accessible with admin/push permissions.
+- Repository was empty when first inspected; no application code had been implemented yet.
+- Render workspace available to the connected account: "My Workspace".
+- Existing Render services were found in that workspace, but no Elevate service exists yet.
+- Do not create a Render service until the starter application and its actual build/start requirements are committed and inspected.
+- No application features in this document should be considered implemented.
+
+DECISION HISTORY
+2026-12-04
+- Confirmed product/project name: Elevate.
+- Confirmed GitHub repository: https://github.com/holdenrei/elevate.
+- Confirmed preference for a simple, modern, user-friendly interface for technical and non-technical users.
+- Confirmed footer credit text: "Holden created with care."
+- User wants Render resources under their personal workspace ("My Workspace") so they can inspect service details.
+- User wants this PROJECT_LOG.txt file maintained in the repository after each meaningful update so Claude Code can read the latest project context.
