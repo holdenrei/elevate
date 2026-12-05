@@ -265,3 +265,18 @@ Next steps:
 3. Add migration and safe seed strategy after schema review.
 4. Implement authentication, secure sessions, and server-side organization/team authorization.
 5. Enforce the 20-active-agent team limit transactionally in the backend before exposing team management.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 03B: AUTOMATED VALIDATION WORKFLOW
+
+Status: Added a GitHub Actions workflow on feature/organization-foundation. The workflow has been committed but has not yet completed a run.
+
+Files added:
+- .github/workflows/ci.yml — runs on pull requests targeting main and pushes to main or feature/organization-foundation. Installs Node.js 20 dependencies, validates the Prisma schema using a temporary placeholder DATABASE_URL (no database connection is made by schema validation), and runs the Vite production build.
+
+Checks and limitations:
+- The workflow itself has not yet been executed or verified by GitHub Actions.
+- The repository does not currently contain a package-lock.json, so the workflow uses npm install rather than npm ci.
+- A passing schema validation confirms Prisma can parse the schema; it does not validate database connectivity, migrations, authorization rules, or business constraints.
+- No database, credentials, or production secrets were created.
