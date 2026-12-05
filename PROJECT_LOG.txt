@@ -344,3 +344,30 @@ Validation and limitations:
 - Documentation only; no application code, authentication flow, PIN storage/verification, role-switching interface, preview session, or API behavior was implemented.
 - No build, tests, Prisma validation, database migration, or deployment was run for this documentation update.
 - No database, email provider, OAuth credentials, paid infrastructure, or production secrets were created.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 05A: ROLE-BASED WORKSPACE UI PREVIEW
+
+Status: Implemented on feature/role-based-workspace-ui for review. This is a frontend-only experience using fictional sample data. It is not connected to authentication, a database, organization PIN verification, or server-side authorization.
+
+Files changed:
+- src/App.jsx — replaced the single Admin-style demo workspace with role-specific Admin, Supervisor, and Agent experiences. Added a visible Switch access preview control, Admin-to-Supervisor and Admin-to-Agent previews, Supervisor-to-Agent preview, supervisor/team and agent profile selectors through preview navigation, and a clear return-to-Admin control. Added organization-wide and assigned-team performance views, an Agent leaderboard with approved sample scores, personal performance/reminder views, and leader-only coaching views.
+- src/styles.css — added responsive styling for the access switcher, preview banner, settings rows, and leaderboard.
+- index.html — updated browser title and metadata to Team Lead AI.
+- package.json — updated package identity and version to team-lead-ai 0.2.0.
+
+Important behavior and boundaries:
+- Preview mode is a UI simulation only. It does not change an authenticated identity because authentication is not implemented.
+- Admin can preview Supervisor and Agent views. Supervisor can preview Agent view. The switcher currently exposes all three sample roles in the demo so the product owner can inspect the UI; real permission restrictions must be enforced by the server after authentication exists.
+- Agent leaderboard displays approved fictional scores and team names. Private coaching and detailed QA information are kept out of Agent screens.
+- Supervisor demo data is scoped to the selected supervisor's sample team.
+- Agent reminder checkboxes and coaching review buttons change temporary browser state only.
+- All displayed people, organizations, KPI values, rankings, and coaching examples are fictional.
+- No real customer or employee data, secrets, AI API, database, authentication, or external service was connected.
+
+Checks and limitations:
+- Source edits were committed through GitHub. A local npm install, Vite production build, browser test, accessibility audit, and mobile-device test have not yet been run in this editing environment.
+- GitHub Actions should run the repository's configured validation/build checks after this pull request is opened; results must be checked before merging.
+- Render deployment is not part of this UI pull request. No Render service, database, paid resource, or production secret has been created.
+- Next step: review this role-based UI PR, fix any CI or user-feedback issues, merge after approval, then configure a free-tier Render web service using the existing Express production start command. Authentication, PIN verification, persistence, and server-side permissions remain separate milestones.
