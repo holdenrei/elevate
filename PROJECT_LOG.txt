@@ -280,3 +280,29 @@ Checks and limitations:
 - The repository does not currently contain a package-lock.json, so the workflow uses npm install rather than npm ci.
 - A passing schema validation confirms Prisma can parse the schema; it does not validate database connectivity, migrations, authorization rules, or business constraints.
 - No database, credentials, or production secrets were created.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 04A: AUTHENTICATION AND AGENT ACCESS MODEL ALIGNMENT
+
+Status: In progress on feature/auth-and-access-control. This milestone corrects the data model before implementing privileged login routes. No database migration has been generated or applied. No login route, Google sign-in, email delivery, session cookie, or frontend authentication screen is implemented yet.
+
+Product decisions recorded:
+- Organization Admins and Team Leaders have login identities and can use email/password or Google sign-in, including personal Gmail/Google accounts.
+- Team Leaders join organizations through invitations; public registration must not grant access to an existing organization.
+- Agents do not require registered login accounts, passwords, or mandatory PINs. They are organization-managed agent profiles.
+- Agents may search/view profiles within their assigned team scope and view team and participating SKIMS community leaderboards, subject to approved-field privacy rules.
+- An optional 4-digit PIN may be considered later. It is not required by default and would need attempt limits and temporary lockouts.
+- Roles are assigned per organization membership, allowing a user to hold different roles in different organizations.
+- A password-free profile cannot establish a person's identity on an unmanaged personal device. Initial no-credential agent viewing must therefore be supervisor-managed/shared-display or team/community browsing; private personal-device sessions need an optional verification mechanism.
+
+Files changed:
+- prisma/schema.prisma — separate AgentProfile from login User/Membership; TeamMember now links Team to AgentProfile; restrict login membership roles to ORGANIZATION_ADMIN and TEAM_LEADER; add OAuthAccount, EmailVerificationToken, and AuthInvitation models.
+- docs/ACCESS_CONTROL_AND_AGENT_VISIBILITY.md — document role boundaries, registration/invitation rules, community leaderboard privacy, and the password-free agent access limitation.
+- PROJECT_LOG.txt — append this milestone and retain prior historical entries.
+
+Validation and limitations:
+- GitHub accepted source changes; no Prisma validation or production build has been run in this editing environment.
+- Existing data has not been migrated. Because the earlier schema linked AgentProfile to OrganizationMembership, the change requires a reviewed migration strategy before any real data is stored.
+- No DATABASE_URL, database, OAuth credentials, email provider, paid resource, or production secret has been created.
+- Do not deploy this schema change or treat authentication as operational until migrations and server-side authorization are implemented and tested.
