@@ -98,8 +98,8 @@ function App() {
         <div className="top-actions">
           {role !== "agent" && <label className="search"><Search size={16}/><input aria-label="Search team members" placeholder="Search team members" value={search} onChange={e=>setSearch(e.target.value)}/></label>}
           <div className="notification-wrap"><button className="icon-btn" aria-label="Notifications" onClick={()=>setNotifications(!notifications)}><Bell size={18}/><i className="notification-dot"/></button>{notifications&&<div className="notification-pop"><b>You're all caught up</b><span>New updates will appear here.</span></div>}</div>
-          <button className="switcher-button" onClick={()=>setShowSwitcher(!showSwitcher)}><ArrowLeftRight size={15}/> <span>Switch access</span><ChevronDown size={13}/></button>
-          {showSwitcher && <div className="switcher-pop"><b>Preview another experience</b><small>This changes the preview only, not your signed-in identity.</small><button onClick={()=>openRole("admin")}>Organization Admin</button><button onClick={()=>openRole("supervisor")}>Supervisor access</button><button onClick={()=>openRole("agent")}>Agent access</button></div>}
+          {role !== "agent" && <button className="switcher-button" onClick={()=>setShowSwitcher(!showSwitcher)}><ArrowLeftRight size={15}/> <span>{role === "supervisor" ? "View as Agent" : "Switch access"}</span><ChevronDown size={13}/></button>}
+          {showSwitcher && <div className="switcher-pop"><b>{role === "admin" ? "Preview another experience" : "Preview agent experience"}</b><small>This changes the preview only, not your signed-in identity.</small>{role === "admin" && <button onClick={()=>openRole("supervisor")}>Supervisor access</button>}<button onClick={()=>openRole("agent")}>Agent access</button></div>}
           <Avatar initials={initials} large/>
         </div>
       </header>
