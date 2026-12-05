@@ -50,3 +50,34 @@ A profile without a login identity cannot securely prove which person is viewing
 
 ## Not implemented by this document
 This design does not yet implement login/register routes, Google OAuth verification, email delivery, session cookies, migrations, database provisioning, frontend auth screens, agent performance APIs, or leaderboard APIs. Those require separate implementation and validation steps.
+
+
+## Agent portal entry and organization PIN
+- The Agent Experience is entered through an organization-specific portal and a shared Organization PIN managed by that organization's Admin.
+- Agents do not need individual PINs or traditional login accounts for the shared Agent Experience.
+- The shared PIN is an organization-entry gate, not proof of an individual agent's identity. It must be rate-limited, stored as a secure hash, and protected by temporary lockouts after repeated failures. Admins can rotate it.
+- After entry, agents can browse approved public agent profiles, individual performance scores, team leaderboards, and the participating SKIMS community leaderboard within the permitted visibility scope.
+- Agent-facing views must not expose private coaching notes, private QA evaluation details, disciplinary records, contact information, employee identifiers, or other restricted fields.
+- The Agent Portal PIN must not grant access to Admin or Team Leader routes or APIs.
+
+## Public performance visibility
+- Individual agent performance scores and approved performance summaries are visible to agents within the same organization, alongside agent profiles and leaderboards.
+- This is an intentional transparency and healthy-competition feature, not a private supervisor-only metric.
+- Private coaching records, internal QA notes/evaluation details, disciplinary records, and other sensitive employment information remain restricted to authorized Admins and Team Leaders.
+- Community leaderboard data remains limited to approved display fields and participating SKIMS organizations.
+
+## Role switching and access preview
+- Admins can switch the interface into a Supervisor Access preview and an Agent Access preview without signing out of their real Admin account.
+- In Supervisor preview, an Admin can select a Team Leader to inspect that supervisor's experience and assigned-team scope.
+- Team Leaders can switch into Agent Access preview and select an agent profile from a team they are authorized to manage.
+- "View as agent" means previewing the Agent Experience for a selected AgentProfile. AgentProfile remains an organization-managed profile, not a separate login account.
+- The interface must clearly label preview mode and provide an obvious way to return to the user's real role.
+- Previewing another role must never silently change the user's actual identity, organization membership, or permissions, and must never elevate privileges.
+- Preview mode should be read-only against real operational records by default. Any interactive testing that changes data must use clearly identified demo/sandbox data, or an explicitly authorized audited action—not silently act as the selected supervisor or agent.
+- All APIs continue enforcing the signed-in user's real server-side permissions. Hiding navigation items is not sufficient.
+- Switching organizations or preview targets must not expose data outside the active organization or the selected supervisor's authorized team scope.
+
+## Updated agent visibility summary
+- Agents: approved agent profiles, individual performance scores, team and participating SKIMS community leaderboards, achievements/recognition, and their own permitted reminders.
+- Team Leaders: private coaching and QA information, plus performance data for their assigned teams.
+- Organization Admins: organization-wide management and oversight, including private coaching and QA information.
