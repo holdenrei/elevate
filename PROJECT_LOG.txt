@@ -291,3 +291,56 @@ Checks and limitations:
 - The repository does not currently contain a package-lock.json, so the workflow uses npm install rather than npm ci.
 - A passing schema validation confirms Prisma can parse the schema; it does not validate database connectivity, migrations, authorization rules, or business constraints.
 - No database, credentials, or production secrets were created.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 04A: AUTHENTICATION AND AGENT ACCESS MODEL ALIGNMENT
+
+Status: In progress on feature/auth-and-access-control. This milestone corrects the data model before implementing privileged login routes. No database migration has been generated or applied. No login route, Google sign-in, email delivery, session cookie, or frontend authentication screen is implemented yet.
+
+Product decisions recorded:
+- Organization Admins and Team Leaders have login identities and can use email/password or Google sign-in, including personal Gmail/Google accounts.
+- Team Leaders join organizations through invitations; public registration must not grant access to an existing organization.
+- Agents do not require registered login accounts, passwords, or mandatory PINs. They are organization-managed agent profiles.
+- Agents may search/view profiles within their assigned team scope and view team and participating SKIMS community leaderboards, subject to approved-field privacy rules.
+- An optional 4-digit PIN may be considered later. It is not required by default and would need attempt limits and temporary lockouts.
+- Roles are assigned per organization membership, allowing a user to hold different roles in different organizations.
+- A password-free profile cannot establish a person's identity on an unmanaged personal device. Initial no-credential agent viewing must therefore be supervisor-managed/shared-display or team/community browsing; private personal-device sessions need an optional verification mechanism.
+
+Files changed:
+- prisma/schema.prisma — separate AgentProfile from login User/Membership; TeamMember now links Team to AgentProfile; restrict login membership roles to ORGANIZATION_ADMIN and TEAM_LEADER; add OAuthAccount, EmailVerificationToken, and AuthInvitation models.
+- docs/ACCESS_CONTROL_AND_AGENT_VISIBILITY.md — document role boundaries, registration/invitation rules, community leaderboard privacy, and the password-free agent access limitation.
+- PROJECT_LOG.txt — append this milestone and retain prior historical entries.
+
+Validation and limitations:
+- GitHub accepted source changes; no Prisma validation or production build has been run in this editing environment.
+- Existing data has not been migrated. Because the earlier schema linked AgentProfile to OrganizationMembership, the change requires a reviewed migration strategy before any real data is stored.
+- No DATABASE_URL, database, OAuth credentials, email provider, paid resource, or production secret has been created.
+- Do not deploy this schema change or treat authentication as operational until migrations and server-side authorization are implemented and tested.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 04B: AGENT PORTAL, PERFORMANCE VISIBILITY, AND ROLE PREVIEW REQUIREMENTS
+
+Status: Product and access-control requirements documented on feature/auth-and-access-control. This is a documentation update only; no portal PIN, role-switching UI, impersonation, preview session, or related API has been implemented.
+
+New decisions:
+- Agent Experience entry uses one shared Organization PIN managed by the organization's Admin. Agents do not need unique PINs or traditional login accounts.
+- The shared Organization PIN is an organization-entry gate only. It does not authenticate an individual agent and must not grant Admin or Team Leader access.
+- Agents may browse approved agent profiles, individual performance scores, team leaderboards, and the participating SKIMS community leaderboard within the intended organization/community scope.
+- Private coaching notes, private QA evaluation details, disciplinary records, contact details, employee identifiers, and other restricted information remain unavailable to agents.
+- Admins can preview Supervisor Access, selecting a supervisor to inspect the supervisor experience and assigned-team scope.
+- Admins can also preview Agent Access. Team Leaders can preview Agent Access and select an agent profile from an authorized team.
+- Agent preview is a view of an organization-managed AgentProfile, not a separate agent login account.
+- Role preview must be clearly labeled, must not change the signed-in user's real identity or permissions, and must not elevate privileges.
+- Preview is read-only against real operational records by default. Any write/testing workflow must use clearly identified demo/sandbox data or an explicitly authorized and audited action.
+- Server-side authorization continues to enforce the real signed-in user's permissions for every API request.
+
+Files changed:
+- docs/ACCESS_CONTROL_AND_AGENT_VISIBILITY.md — added organization PIN entry rules, transparent agent score visibility, private-data boundaries, and safe role-preview requirements.
+- PROJECT_LOG.txt — appended this milestone without removing the earlier project history.
+
+Validation and limitations:
+- Documentation only; no application code, authentication flow, PIN storage/verification, role-switching interface, preview session, or API behavior was implemented.
+- No build, tests, Prisma validation, database migration, or deployment was run for this documentation update.
+- No database, email provider, OAuth credentials, paid infrastructure, or production secrets were created.

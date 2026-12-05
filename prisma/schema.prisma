@@ -10,7 +10,6 @@ datasource db {
 enum MembershipRole {
   ORGANIZATION_ADMIN
   TEAM_LEADER
-  AGENT
 }
 
 enum MembershipStatus {
@@ -31,15 +30,24 @@ enum ScheduleExceptionType {
   OTHER
 }
 
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+
 model Organization {
-  id          String                   @id @default(cuid())
-  name        String
-  slug        String                   @unique
-  timezone    String                   @default("UTC")
-  createdAt   DateTime                 @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime                 @updatedAt @db.Timestamptz(3)
-  memberships OrganizationMembership[]
-  teams       Team[]
+  id            String                   @id @default(cuid())
+  name          String
+  slug          String                   @unique
+  timezone      String                   @default("UTC")
+  createdAt     DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime                 @updatedAt @db.Timestamptz(3)
+  memberships   OrganizationMembership[]
+  teams         Team[]
+  agentProfiles AgentProfile[]
+  invitations   AuthInvitation[]
 
   @@index([name])
 }
@@ -55,21 +63,22 @@ model User {
   updatedAt         DateTime                 @updatedAt @db.Timestamptz(3)
   memberships       OrganizationMembership[]
   sessions          AuthSession[]
+  oauthAccounts     OAuthAccount[]
+  verificationTokens EmailVerificationToken[]
 }
 
 model OrganizationMembership {
-  id          String            @id @default(cuid())
+  id             String            @id @default(cuid())
   organizationId String
-  userId      String
-  role        MembershipRole
-  status      MembershipStatus  @default(INVITED)
-  createdAt   DateTime          @default(now()) @db.Timestamptz(3)
-  updatedAt   DateTime          @updatedAt @db.Timestamptz(3)
-  organization Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
-  ledTeams     Team[]            @relation("TeamLeader")
-  teamLinks    TeamMember[]
-  agentProfile AgentProfile?
+  userId         String
+  role           MembershipRole
+  status         MembershipStatus  @default(INVITED)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime          @updatedAt @db.Timestamptz(3)
+  organization   Organization      @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  user           User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ledTeams       Team[]            @relation("TeamLeader")
+  sentInvitations AuthInvitation[] @relation("InvitationSender")
 
   @@unique([organizationId, userId])
   @@index([userId, status])
@@ -77,17 +86,17 @@ model OrganizationMembership {
 }
 
 model Team {
-  id                  String                   @id @default(cuid())
-  organizationId      String
-  leaderMembershipId  String?
-  name                String
-  description         String?
-  status              TeamStatus               @default(ACTIVE)
-  createdAt           DateTime                 @default(now()) @db.Timestamptz(3)
-  updatedAt           DateTime                 @updatedAt @db.Timestamptz(3)
-  organization        Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  leader              OrganizationMembership?  @relation("TeamLeader", fields: [leaderMembershipId], references: [id], onDelete: SetNull)
-  members             TeamMember[]
+  id                 String                   @id @default(cuid())
+  organizationId     String
+  leaderMembershipId String?
+  name               String
+  description        String?
+  status             TeamStatus               @default(ACTIVE)
+  createdAt          DateTime                 @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime                 @updatedAt @db.Timestamptz(3)
+  organization       Organization             @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  leader             OrganizationMembership?  @relation("TeamLeader", fields: [leaderMembershipId], references: [id], onDelete: SetNull)
+  members            TeamMember[]
 
   @@unique([organizationId, name])
   @@index([organizationId, status])
@@ -95,30 +104,35 @@ model Team {
 }
 
 model TeamMember {
-  id             String                  @id @default(cuid())
+  id             String       @id @default(cuid())
   teamId         String
-  membershipId   String
-  active         Boolean                 @default(true)
-  joinedAt       DateTime                @default(now()) @db.Timestamptz(3)
-  leftAt         DateTime?               @db.Timestamptz(3)
-  team           Team                    @relation(fields: [teamId], references: [id], onDelete: Cascade)
-  membership     OrganizationMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  agentProfileId String
+  active         Boolean      @default(true)
+  joinedAt       DateTime     @default(now()) @db.Timestamptz(3)
+  leftAt         DateTime?    @db.Timestamptz(3)
+  team           Team         @relation(fields: [teamId], references: [id], onDelete: Cascade)
+  agentProfile   AgentProfile @relation(fields: [agentProfileId], references: [id], onDelete: Cascade)
 
-  @@unique([teamId, membershipId])
+  @@unique([teamId, agentProfileId])
   @@index([teamId, active])
-  @@index([membershipId, active])
+  @@index([agentProfileId, active])
 }
 
 model AgentProfile {
-  id             String                  @id @default(cuid())
-  membershipId   String                  @unique
+  id             String          @id @default(cuid())
+  organizationId String
+  displayName    String
   employeeCode   String?
   jobTitle       String?
-  hiredAt        DateTime?               @db.Date
-  createdAt      DateTime                @default(now()) @db.Timestamptz(3)
-  updatedAt      DateTime                @updatedAt @db.Timestamptz(3)
-  membership     OrganizationMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  hiredAt        DateTime?       @db.Date
+  createdAt      DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @db.Timestamptz(3)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  teamLinks      TeamMember[]
   schedule       AgentSchedule?
+
+  @@unique([organizationId, employeeCode])
+  @@index([organizationId, displayName])
 }
 
 model AgentSchedule {
@@ -166,4 +180,47 @@ model AuthSession {
 
   @@index([userId, expiresAt])
   @@index([expiresAt, revokedAt])
+}
+
+model OAuthAccount {
+  id                String   @id @default(cuid())
+  userId            String
+  provider          String
+  providerAccountId String
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId, provider])
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime  @db.Timestamptz(3)
+  usedAt    DateTime? @db.Timestamptz(3)
+  createdAt DateTime  @default(now()) @db.Timestamptz(3)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model AuthInvitation {
+  id                      String           @id @default(cuid())
+  organizationId          String
+  invitedByMembershipId   String
+  email                   String
+  role                    MembershipRole
+  tokenHash               String           @unique
+  status                  InvitationStatus @default(PENDING)
+  expiresAt               DateTime         @db.Timestamptz(3)
+  acceptedAt              DateTime?        @db.Timestamptz(3)
+  revokedAt               DateTime?        @db.Timestamptz(3)
+  createdAt               DateTime         @default(now()) @db.Timestamptz(3)
+  organization            Organization     @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  invitedBy               OrganizationMembership @relation("InvitationSender", fields: [invitedByMembershipId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email, status])
+  @@index([expiresAt, status])
 }
