@@ -1,17 +1,28 @@
-ELEVATE — PROJECT LOG
-Last updated: 2026-12-04
-Repository: https://github.com/holdenrei/elevate
+TEAM LEAD AI — PROJECT LOG
+Last updated: 2026-12-05
+Repository: https://github.com/holdenrei/team-lead-ai
 
 PURPOSE
-Elevate is an AI-powered workforce performance and coaching platform initially designed around BPO/customer-service teams. It helps organizations understand performance, support team leaders, and give agents clear, constructive development guidance.
+Team Lead AI is a free-to-use AI-powered workforce performance and coaching platform for BPO/customer-service teams. It helps organizations understand performance, support team leaders, and give agents clear, constructive development guidance. The product has no subscription fees or paid feature tiers.
 
 PRODUCT IDENTITY
-Product name: Elevate
-Portfolio title: Elevate — AI Workforce Coaching Platform
-Positioning: AI-powered workforce performance and coaching
+Product name: Team Lead AI
+Portfolio title: Team Lead AI — AI Workforce Performance and Coaching Platform
+Positioning: Free-to-use AI-powered workforce performance and coaching
 Working tagline: Understand performance. Empower people.
 Footer credit (exact): Created with care by Holden ✦
 Footer styling: Emphasize the word Holden in bold; retain the trailing ✦ symbol.
+
+FREE-ACCESS PRODUCT DECISION — 2026-12-05
+- Team Lead AI is free to use for Organization Admins, Team Leaders/Supervisors, and Agents.
+- No subscriptions, per-seat licenses, paid feature tiers, or user-facing checkout.
+- Free access is distinct from operating cost: hosting, database, email, storage, and AI provider usage may incur costs.
+- Prefer free tiers and open-source services where practical. Explain unavoidable costs and obtain the product owner's explicit approval before provisioning paid infrastructure or subscriptions.
+- Do not silently move the product to paid infrastructure. Revisit provider limits and reliability transparently.
+- See docs/FREE_ACCESS_AND_OPERATING_COSTS.md for the full policy.
+
+HISTORICAL PROJECT RECORD
+The earlier project name was Elevate. Historical implementation entries below retain the original wording where it describes decisions made at that time. The current product name and repository are Team Lead AI and holdenrei/team-lead-ai.
 
 DESIGN DIRECTION
 - Simple, modern, uncluttered, and approachable.
