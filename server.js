@@ -11,10 +11,10 @@ app.disable("x-powered-by");
 app.use(express.json());
 
 app.get("/api/health", (_request, response) => {
-  response.json({ status: "ok", app: "elevate", timestamp: new Date().toISOString() });
+  response.json({ status: "ok", app: "team-lead-ai", timestamp: new Date().toISOString() });
 });
 
 app.use(express.static(distPath));
 app.get("*", (_request, response) => response.sendFile(path.join(distPath, "index.html")));
 
-app.listen(port, "0.0.0.0", () => console.log(`Elevate server listening on port ${port}`));
+app.listen(port, "0.0.0.0", () => console.log(`Team Lead AI server listening on port ${port}`));
