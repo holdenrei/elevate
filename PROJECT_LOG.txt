@@ -1,14 +1,14 @@
-ELEVATE — PROJECT LOG
-Last updated: 2026-12-04
-Repository: https://github.com/holdenrei/elevate
+TEAM LEAD AI — PROJECT LOG
+Last updated: 2026-12-05
+Repository: https://github.com/holdenrei/team-lead-ai
 
 PURPOSE
-Elevate is an AI-powered workforce performance and coaching platform initially designed around BPO/customer-service teams. It helps organizations understand performance, support team leaders, and give agents clear, constructive development guidance.
+Team Lead AI is a free-to-use AI-powered workforce performance and coaching platform for BPO/customer-service teams. It helps organizations understand performance, support team leaders, and give agents clear, constructive development guidance.
 
 PRODUCT IDENTITY
-Product name: Elevate
-Portfolio title: Elevate — AI Workforce Coaching Platform
-Positioning: AI-powered workforce performance and coaching
+Product name: Team Lead AI
+Portfolio title: Team Lead AI — AI Workforce Performance and Coaching Platform
+Positioning: Free-to-use AI-powered workforce performance and coaching
 Working tagline: Understand performance. Empower people.
 Footer credit (exact): Created with care by Holden ✦
 Footer styling: Emphasize the word Holden in bold; retain the trailing ✦ symbol.
@@ -22,19 +22,23 @@ DESIGN DIRECTION
 
 USER ROLES
 1. Organization Admin
-   - Manages the organization workspace, users, teams, policies, and targets.
+   - Has a secure login and manages the organization workspace, supervisors, teams, policies, and targets.
 2. Team Leader / Supervisor
-   - Manages assigned teams, reviews performance, and oversees coaching.
+   - Has a secure login and manages assigned teams, reviews performance, and oversees coaching.
    - Team capacity: maximum 20 active agents per team.
 3. Agent
-   - Views personal performance, coaching, goals, commitments, and reminders.
+   - Is a managed profile, not a login account; no mandatory password or PIN.
+   - Can browse permitted team profiles, team rankings, and the participating SKIMS community leaderboard.
 
 ACCESS AND TENANCY
 - Organization-based account structure (multi-tenant).
-- Both team leaders and agents have accounts and access.
+- Admins and Team Leaders have authenticated user accounts; roles are assigned per organization membership.
+- Agents are profile records without login accounts. Agent-facing directory and leaderboard views expose only approved fields.
 - Admin has organization-wide access.
 - Team leaders can access only their assigned teams.
-- Agents can access only their own records.
+- Agent directory search is scoped to the same supervisor/team; community rankings are limited to participating organizations and approved leaderboard fields.
+- Private coaching notes, contact details, employee identifiers, and other sensitive fields are never exposed in public directory/leaderboard responses.
+- Optional 4-digit PIN protection may be considered for sensitive agent-specific views later; it is not required for basic directory or leaderboard browsing.
 - Enforce organization and team authorization on the server, not only in the UI.
 - Enforce the 20-agent team limit on the backend and safely under concurrent requests.
 
@@ -280,3 +284,37 @@ Checks and limitations:
 - The repository does not currently contain a package-lock.json, so the workflow uses npm install rather than npm ci.
 - A passing schema validation confirms Prisma can parse the schema; it does not validate database connectivity, migrations, authorization rules, or business constraints.
 - No database, credentials, or production secrets were created.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 04: ACCOUNT AND AGENT ACCESS MODEL
+
+Status: Product decisions and initial Prisma data-model adjustments are being prepared on feature/account-access-foundation. No authentication routes, OAuth integration, database migration, or production database has been implemented or provisioned yet.
+
+Approved product behavior:
+- Organization Admins and Team Leaders/Supervisors require authenticated accounts.
+- Admin/Supervisor registration may use email/password or Google sign-in, including personal email accounts. Access to an existing organization is controlled by invitations and organization membership, not by email domain alone.
+- Agents do not need to register or receive a password/PIN. They are managed AgentProfile records.
+- Agents can browse profiles and approved performance summaries for agents in their own team/supervisor group.
+- Agents can view their team leaderboard and the overall SKIMS community leaderboard where the organization participates.
+- Community leaderboard participation is explicitly scoped to participating organizations; only approved display/performance fields may be exposed.
+- Sensitive fields (contact details, employee identifiers, private coaching notes, disciplinary details, and internal supervisor-only records) remain private.
+- A 4-digit PIN is optional future protection for specific private views, not a default credential.
+
+Data model changes in this milestone:
+- MembershipRole is limited to ORGANIZATION_ADMIN and TEAM_LEADER; agents are no longer represented as login memberships.
+- AgentProfile belongs directly to an organization and has team membership links, a display name, directory visibility, and community leaderboard visibility.
+- TeamMember links Team to AgentProfile rather than to a login membership.
+- Added OAuthAccount for linking Google/provider identities to a User without relying on email alone.
+- Added EmailVerificationToken and OrganizationInvitation records to support verified email registration and controlled organization onboarding.
+- Added Community and CommunityOrganization to scope cross-organization leaderboards to an explicitly participating community.
+- Existing AuthSession continues to store token hashes only.
+
+Security and implementation notes:
+- Authentication must use secure password hashing, HttpOnly/Secure/SameSite cookies, random high-entropy session tokens stored only as hashes, expiry/revocation, CSRF protections where applicable, and rate limits.
+- Google sign-in must verify provider-issued identity tokens and verified email claims; OAuth client credentials belong in environment secrets, never in source control.
+- Email/password signup must verify email before activating the account. An email delivery provider/configuration is still required; do not pretend verification email is delivered until configured.
+- Organization invitations must be single-use, time-limited, stored as token hashes, and checked against the invited email and inviter's permissions.
+- Public agent directory/leaderboard endpoints must return explicit allowlisted fields only and must never expose private profile, coaching, or contact data.
+- No database has been provisioned and no migrations have been generated or applied. Do not deploy auth or public agent endpoints until schema validation, migrations, and authorization tests pass.
+
