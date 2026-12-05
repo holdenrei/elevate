@@ -232,3 +232,51 @@ Next steps:
 2. Run npm run build and resolve any build/runtime issues.
 3. Refine the UI based on Holden's feedback.
 4. Design the organization/user/team/membership schema and server-side authorization before adding real accounts or persistence.
+
+
+IMPLEMENTATION LOG — 2026-12-04
+MILESTONE 03A: ORGANIZATION AND IDENTITY DATA MODEL FOUNDATION
+
+Status: Initial Prisma schema and database tooling added on feature/organization-foundation. This is a schema foundation only; no database has been provisioned, no migration has been generated or applied, and authentication/API routes are not implemented. Schema validation and application build have not yet been run.
+
+Files added/changed:
+- prisma/schema.prisma — added PostgreSQL/Prisma models for Organization, User, OrganizationMembership, Team, TeamMember, AgentProfile, AgentSchedule, ScheduleException, and AuthSession. Added role/status/schedule-exception enums, unique constraints, and lookup indexes.
+- package.json — added Prisma Client and Prisma CLI dependencies plus db:generate, db:migrate, db:deploy, and db:studio scripts.
+
+Important design decisions:
+- A User is a login identity; OrganizationMembership grants that user a role inside a specific organization. This supports organization-scoped roles and potential membership in more than one organization.
+- Team leaders are assigned through an organization membership. Team membership records link an organization membership to a team.
+- Agent profile and schedule data are separated from general user identity.
+- Schedules store an IANA timezone, shift start/end, and ISO weekday numbers in workDays (1=Monday through 7=Sunday); dated exceptions support leave, shift swaps, and rest-day changes.
+- AuthSession stores only a token hash, not a raw session token. Session creation, cookie settings, token generation, expiry enforcement, and revocation behavior still need implementation.
+- Organization consistency between a team and its leader/members, role restrictions, and the maximum 20 active agents per team must be enforced in server-side service logic and transactions. The schema alone does not enforce these business rules.
+- Password hashes are nullable to support invitation-first accounts; secure password hashing and invitation acceptance are not yet implemented.
+- No production credentials, API keys, or customer data were added.
+
+Checks and limitations:
+- GitHub accepted the schema and package manifest changes.
+- No local Prisma validation, dependency installation, migration generation, database connection, build, or tests have been run. Do not treat this schema as validated or production-ready.
+- Prisma CLI and Client are declared at version range ^6.19.0; dependency resolution remains to be verified by npm install.
+- No database URL or secrets are committed. A DATABASE_URL must be configured securely in local environment and hosting settings before migration.
+
+Next steps:
+1. Verify the Prisma schema with npm install and npx prisma validate (requires DATABASE_URL to be present for schema validation; a placeholder local value may be used for validation only).
+2. Review and refine organization/team membership constraints.
+3. Add migration and safe seed strategy after schema review.
+4. Implement authentication, secure sessions, and server-side organization/team authorization.
+5. Enforce the 20-active-agent team limit transactionally in the backend before exposing team management.
+
+
+IMPLEMENTATION LOG — 2026-12-05
+MILESTONE 03B: AUTOMATED VALIDATION WORKFLOW
+
+Status: Added a GitHub Actions workflow on feature/organization-foundation. The workflow has been committed but has not yet completed a run.
+
+Files added:
+- .github/workflows/ci.yml — runs on pull requests targeting main and pushes to main or feature/organization-foundation. Installs Node.js 20 dependencies, validates the Prisma schema using a temporary placeholder DATABASE_URL (no database connection is made by schema validation), and runs the Vite production build.
+
+Checks and limitations:
+- The workflow itself has not yet been executed or verified by GitHub Actions.
+- The repository does not currently contain a package-lock.json, so the workflow uses npm install rather than npm ci.
+- A passing schema validation confirms Prisma can parse the schema; it does not validate database connectivity, migrations, authorization rules, or business constraints.
+- No database, credentials, or production secrets were created.
