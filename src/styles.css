@@ -66,3 +66,41 @@
   .add-agent-form .primary-btn,.add-agent-form .plain-btn{flex:1}
   .table-toolbar{gap:8px;flex-wrap:wrap}
 }
+
+
+/* Team Lead AI role-based workspace preview */
+.brand-mark{background:#287b63}
+.brand>b{font-size:17px;letter-spacing:-.55px}
+.switcher-button{height:34px;display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:7px;background:#fff;color:#53645a;padding:0 10px;font-size:10px;font-weight:700;white-space:nowrap}
+.switcher-button:hover,.plain-btn:hover,.view-team:hover{background:#f6faf7}
+.top-actions{position:relative}
+.switcher-pop{position:absolute;z-index:30;right:40px;top:43px;width:245px;padding:13px;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 14px 36px #24352b18;display:grid;gap:7px}
+.switcher-pop>b{font-size:11px;color:#43534b}
+.switcher-pop>small{font-size:9px;line-height:1.5;color:#929da5;margin-bottom:4px}
+.switcher-pop>button{border:1px solid #edf0ee;background:#fff;border-radius:6px;text-align:left;padding:9px;color:#52645a;font-size:10px}
+.switcher-pop>button:hover{background:#f1f7f3;border-color:#dce9e0}
+.preview-banner{display:flex;align-items:center;gap:9px;padding:11px 13px;margin-bottom:10px;border:1px solid #dfeae3;background:#f2f7f3;color:#617c6c;border-radius:8px;font-size:10px;line-height:1.5}
+.preview-banner>svg{flex-shrink:0}
+.preview-banner span{flex:1}
+.preview-banner b{color:#3e7257}
+.preview-banner button{display:inline-flex;align-items:center;gap:6px;border:1px solid #d6e5da;background:#fff;border-radius:6px;padding:7px 9px;color:#4b7359;font-size:9px;font-weight:700;white-space:nowrap}
+.avatar.large{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;background:#e8e5f2;color:#74658e;font-size:10px;font-weight:700;flex-shrink:0}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px 2px;border-bottom:1px solid #eef1ef}
+.settings-row>div{display:grid;gap:5px}
+.settings-row b{font-size:11px;color:#4c5a52}
+.settings-row small{font-size:9px;color:#98a39c;line-height:1.5}
+.leaderboard-list{display:grid}
+.leaderboard-row{display:flex;align-items:center;gap:12px;padding:12px 3px;border-bottom:1px solid #f0f2f1}
+.leaderboard-row .rank{width:24px;color:#9aa69e;font-size:11px}
+.leaderboard-row .coaching-copy{flex:1}
+.leaderboard-row>strong{font-size:12px;color:#456e56;text-align:right}
+.leaderboard-row>strong small{display:block;font-size:8px;color:#9aa49d;font-weight:500}
+.info-note{line-height:1.6}
+@media(max-width:800px){.preview-banner{align-items:flex-start;flex-wrap:wrap}.preview-banner button{margin-left:25px}}
+@media(max-width:560px){.switcher-button{padding:0 7px}.switcher-button span{display:none}.switcher-pop{right:0;top:42px}.preview-banner{font-size:9px}.preview-banner button{margin-left:0}.brand>b{font-size:16px}}
+
+.profile-preview-select{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 13px;margin-bottom:10px;background:#fff;border:1px solid var(--line);border-radius:8px}
+.profile-preview-select label{display:flex;align-items:center;gap:10px;color:#62736a;font-size:10px;font-weight:700}
+.profile-preview-select select{height:31px;max-width:250px;padding:0 9px;border:1px solid var(--line);border-radius:6px;background:#fff;color:#4f6056;font:10px "DM Sans",sans-serif}
+.profile-preview-select>span{font-size:9px;color:#9aa49d}
+@media(max-width:560px){.profile-preview-select{align-items:flex-start;flex-direction:column}.profile-preview-select label{align-items:flex-start;flex-direction:column;width:100%}.profile-preview-select select{max-width:none;width:100%}}
