@@ -43,6 +43,7 @@ function AgentTable({ rows, showSupervisor = false }) {
 function App() {
   const [role, setRole] = useState("admin");
   const [preview, setPreview] = useState(false);
+  const [previewFrom, setPreviewFrom] = useState("admin");
   const [supervisorId, setSupervisorId] = useState("s1");
   const [agentId, setAgentId] = useState("a1");
   const [active, setActive] = useState("Overview");
@@ -62,9 +63,11 @@ function App() {
   const identity = role === "admin" ? "Holden" : role === "supervisor" ? supervisor.name : agent.name;
   const initials = role === "admin" ? "HC" : role === "supervisor" ? supervisor.initials : agent.initials;
   const openRole = (next) => {
+    setPreviewFrom(role);
+    if (next === "agent" && role === "supervisor") { const first = agents.find(a => a.team === supervisor.team); if (first) setAgentId(first.id); }
     setRole(next); setPreview(next !== "admin"); setActive(navByRole[next][0].label); setSearch(""); setShowSwitcher(false);
   };
-  const goBack = () => { setRole("admin"); setPreview(false); setActive("Overview"); setSearch(""); };
+  const goBack = () => { const destination = previewFrom === "supervisor" ? "supervisor" : "admin"; setRole(destination); setPreview(destination !== "admin"); setActive(navByRole[destination][0].label); setSearch(""); };
   const descriptions = {
     "Overview": "A clear picture of your organization and its people.",
     "Teams & agents": "Manage teams and explore organization-wide agent performance.",
@@ -106,6 +109,7 @@ function App() {
       <div className="content">
         <section className="welcome"><div><div className="eyebrow"><i/> DEMO WORKSPACE · SAMPLE DATA</div><h1>{heading}</h1><p>{descriptions[active]}</p></div><button className="date-button" onClick={()=>setPeriod(period==="Last 14 days"?"This month":"Last 14 days")}><CalendarDays size={16}/>{period}<ChevronDown size={14}/></button></section>
         {preview && <div className="preview-banner"><Eye size={16}/><span><b>Previewing {roleName} access</b> · You're viewing a sample {roleName.toLowerCase()} experience. Your actual account and permissions have not changed.</span><button onClick={goBack}><LogOut size={14}/> Return to Admin</button></div>}
+        {role === "agent" && preview && <div className="profile-preview-select"><label>Preview agent profile <select value={agentId} onChange={e=>setAgentId(e.target.value)}>{agents.filter(a=>previewFrom === "supervisor" ? a.team === supervisor.team : true).map(a=><option key={a.id} value={a.id}>{a.name} · {a.team}</option>)}</select></label><span>{previewFrom === "supervisor" ? "Limited to your assigned team" : "Organization-wide demo profiles"}</span></div>}
         <div className="demo-banner"><Sparkles size={15}/><span><b>Interactive preview</b> · All names and performance figures are fictional. Changes are temporary and are not saved to a database.</span></div>
 
         {role === "admin" && active === "Overview" && <>
